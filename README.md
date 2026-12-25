@@ -5,7 +5,7 @@
 <h1 align="center">Umami</h1>
 
 <p align="center">
-  <i>Umami is a privacy-first analytics platform. Traffic, campaigns, behavior, conversions, and revenue in one place — no cookies, no surveillance, self-hosted or in the cloud.</i>
+  <i>Umami is an open-source web and product analytics platform. Understand acquisition, behavior, conversion, and retention with privacy-first analytics — no cookies, self-hosted or in the cloud.</i>
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@ A detailed getting started guide can be found at [umami.is/docs](https://umami.i
 
 ### Requirements
 
-- A server with Node.js version 18.18+.
+- A server with Node.js version 20.19+ (22 LTS recommended).
 - A PostgreSQL database version v12.14+.
 
 ### Get the source code and install packages
@@ -44,15 +44,8 @@ Create an `.env` file with the following:
 
 ```bash
 DATABASE_URL=connection-url
+APP_SECRET=random-string  # generate with: openssl rand -hex 32
 ```
-
-Optional: set `API_URL` to change the base URL used by internal UI API calls.
-Relative paths are served under `BASE_PATH`; absolute URLs are proxied through the local `/api` route.
-For example, `API_URL=/internal-api` or `API_URL=https://api.example.com/api`.
-
-Optional: set `TWO_FACTOR_ENCRYPTION_KEY` to a 64-character hex string to enable two-factor
-authentication. Generate one with `openssl rand -hex 32`. Two-factor authentication is unavailable
-and cannot be required until this key is set.
 
 The connection URL format:
 
@@ -66,7 +59,7 @@ postgresql://username:mypassword@localhost:5432/mydb
 pnpm run build
 ```
 
-The build step will create tables in your database if you are installing for the first time. It will also create a login user with username **admin** and password **umami**.
+The build step will create tables in your database if you are installing for the first time. It will also create a login user with username **admin** and password **umami**. You will be required to change this password after signing in.
 
 ### Start the Application
 
@@ -75,6 +68,8 @@ pnpm run start
 ```
 
 By default, this will launch the application on `http://localhost:3000`. You will need to either [proxy](https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/) requests from your web server or change the [port](https://nextjs.org/docs/api-reference/cli#production) to serve the application directly.
+
+To bind to the `HOSTNAME` and `PORT` set in your `.env` file, start with `pnpm run start:env` instead.
 
 ---
 
@@ -138,3 +133,14 @@ docker compose up --force-recreate -d
 [linkedin-url]: https://linkedin.com/company/umami-software
 [discord-shield]: https://img.shields.io/badge/Discord--blue?style=social&logo=discord
 [discord-url]: https://discord.com/invite/4dz4zcXYrQ
+
+## This fork
+
+This repository is upstream Umami plus one local change (`biome.json`: Biome's
+VCS integration is off so Vercel CLI builds without a `.git` directory work).
+It deploys to Vercel. Set
+`DISABLE_TELEMETRY=1` and `DISABLE_UPDATES=1` in the Vercel project so neither
+the build nor the dashboard reports to umami.is; `.env.example` lists every
+variable with comments. Day-to-day operations (admin password check, users,
+database location, backups, the monthly upstream check and data retention) are
+in [docs/OPERATIONS.md](docs/OPERATIONS.md).
